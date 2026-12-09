@@ -62,6 +62,7 @@ export default function Login() {
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoComplete="email"
+                    editable={!carregando}
                 />
 
                 <Text style={styles.rotulo}>Senha</Text>
@@ -74,6 +75,7 @@ export default function Login() {
                         onChangeText={setSenha}
                         secureTextEntry={!mostrarSenha}
                         autoCapitalize="none"
+                        editable={!carregando}
                     />
                     <Pressable
                         onPress={() => setMostrarSenha(!mostrarSenha)}

@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../api';
 import { useAuth } from '../contextos/AuthContext';
-
-// Tela provisória: a lista de verdade chega nas próximas aulas
 
 export default function Tarefas() {
     const { usuario, logout } = useAuth();
     const [total, setTotal] = useState(null);
     const [erro, setErro] = useState('');
 
-    // logo abaixo dos estados:
-    // Uma chamada protegida, só para provar que o token vai junto
+    function confirmarSaida() {
+        Alert.alert('Sair', 'Deseja mesmo sair?', [
+            { text: 'Cancelar', style: 'cancel' },
+            { text: 'Sair', onPress: logout },
+        ]);
+    }
 
     useEffect(() => {
         async function contarTarefas() {
@@ -31,15 +33,21 @@ export default function Tarefas() {
             <View style={styles.conteudo}>
                 <Text style={styles.titulo}>Minhas tarefas</Text>
                 <Text style={styles.texto}>Olá, {usuario?.nome}!</Text>
+
+                {total === null && erro === '' && (
+                    <Text style={styles.texto}>Carregando...</Text>
+                )}
+
                 {total !== null && (
                     <Text style={styles.texto}>
                         Você tem {total} tarefa(s) na API.
                     </Text>
                 )}
+
                 {erro !== '' && <Text style={styles.erro}>{erro}</Text>}
-              
+
                 <Pressable
-                    onPress={logout}
+                    onPress={confirmarSaida}
                     accessibilityRole="button"
                     style={({ pressed }) => [
                         styles.botao,
