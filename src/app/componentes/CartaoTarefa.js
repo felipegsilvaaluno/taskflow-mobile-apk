@@ -42,7 +42,6 @@ export default function CartaoTarefa({ tarefa, onPress }) {
         borderWidth: 1,
         borderColor: '#E2E8F0',
         borderRadius: 12,
-        marginBottom: 12,
         overflow: 'hidden',
     },
 

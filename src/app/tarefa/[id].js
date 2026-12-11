@@ -38,19 +38,27 @@ export default function DetalheTarefa() {
                 {erro !== '' && <Text style={styles.erro}>{erro}</Text>}
                 {tarefa !== null && (
                     <View style={styles.card}>
-                        <Text style={styles.titulo}>{tarefa.texto}</Text>
-                        <Text style={styles.rotulo}>Prioridade</Text>
-                        <Text style={{ color: tarefa.prioridade_cor }}>
-                            ● {tarefa.prioridade}
-                        </Text>
-                        <Text style={styles.rotulo}>Projeto</Text>
-                        <Text style={styles.valor}>{tarefa.projeto}</Text>
-                        <Text style={styles.rotulo}>Responsável</Text>
-                        <Text style={styles.valor}>{tarefa.usuario}</Text>
-                        <Text style={styles.rotulo}>Situação</Text>
-                        <Text style={styles.valor}>
-                            {tarefa.concluida_em ? 'Concluída' : 'Pendente'}
-                        </Text>
+                        <View
+                            style={[
+                                styles.faixa,
+                                { backgroundColor: tarefa.prioridade_cor },
+                            ]}
+                        />
+                        <View style={styles.cardConteudo}>
+                            <Text style={styles.titulo}>{tarefa.texto}</Text>
+                            <Text style={styles.rotulo}>Prioridade</Text>
+                            <Text style={{ color: tarefa.prioridade_cor }}>
+                                ● {tarefa.prioridade}
+                            </Text>
+                            <Text style={styles.rotulo}>Projeto</Text>
+                            <Text style={styles.valor}>{tarefa.projeto}</Text>
+                            <Text style={styles.rotulo}>Responsável</Text>
+                            <Text style={styles.valor}>{tarefa.usuario}</Text>
+                            <Text style={styles.rotulo}>Situação</Text>
+                            <Text style={styles.valor}>
+                                {tarefa.concluida_em ? 'Concluída' : 'Pendente'}
+                            </Text>
+                        </View>
                     </View>
                 )}
                 <Pressable
@@ -82,7 +90,13 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#E2E8F0',
         borderRadius: 10,
-        padding: 16,
+        overflow: 'hidden', 
+    },
+    faixa: {
+        height: 6, 
+    },
+    cardConteudo: {
+        padding: 16, 
     },
     titulo: {
         fontSize: 20,

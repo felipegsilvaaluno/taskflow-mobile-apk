@@ -31,6 +31,7 @@ export default function Tarefas() {
             setAtualizando(false);
         }
     }
+
     useEffect(() => {
         carregarTarefas();
     }, []);
@@ -44,6 +45,7 @@ export default function Tarefas() {
         setCarregando(true);
         carregarTarefas();
     }
+
     if (carregando) {
         return (
             <View style={styles.centro}>
@@ -51,6 +53,7 @@ export default function Tarefas() {
             </View>
         );
     }
+
     if (erro !== '') {
         return (
             <View style={styles.centro}>
@@ -65,6 +68,9 @@ export default function Tarefas() {
             </View>
         );
     }
+
+    const pendentes = tarefas.filter((tarefa) => !tarefa.concluida_em).length;
+
     return (
         <SafeAreaView style={styles.tela} edges={['bottom']}>
             <FlatList
@@ -76,10 +82,12 @@ export default function Tarefas() {
                         onPress={() => router.push(`/tarefa/${item.id}`)}
                     />
                 )}
+                // Desafio 2: linha fina separando cada cartão
+                ItemSeparatorComponent={() => <View style={styles.separador} />}
                 contentContainerStyle={styles.lista}
                 ListHeaderComponent={
                     <Text style={styles.resumo}>
-                        Você tem {tarefas.length} tarefa(s).
+                        {tarefas.length} tarefa(s), {pendentes} pendente(s)
                     </Text>
                 }
                 ListEmptyComponent={
@@ -92,8 +100,9 @@ export default function Tarefas() {
             />
         </SafeAreaView>
     );
+}
 
-} const styles = StyleSheet.create({
+const styles = StyleSheet.create({
     tela: {
         flex: 1,
         backgroundColor: '#F8FAFC',
@@ -107,6 +116,13 @@ export default function Tarefas() {
         fontSize: 15,
         color: '#64748B',
         marginBottom: 12,
+    },
+
+    // Estilo da linha separadora (Desafio 2)
+    separador: {
+        height: 1,
+        backgroundColor: '#CBD5E1',
+        marginVertical: 10,
     },
 
     vazio: {
