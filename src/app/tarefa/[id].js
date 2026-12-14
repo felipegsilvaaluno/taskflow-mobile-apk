@@ -1,12 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
     ActivityIndicator,
+    Alert,
     Pressable,
     StyleSheet,
     Text,
     View,
 } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import {
+    Stack,
+    useFocusEffect,
+    useLocalSearchParams,
+    useRouter,
+} from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../../api';
 
@@ -16,17 +22,38 @@ export default function DetalheTarefa() {
     const [tarefa, setTarefa] = useState(null);
     const [erro, setErro] = useState('');
 
-    useEffect(() => {
-        async function carregarTarefa() {
-            try {
-                const resposta = await api.get(`/tarefas/${id}`);
-                setTarefa(resposta.data);
-            } catch (e) {
-                setErro(mensagensDeErro(e).join('\n'));
+    // Busca a tarefa sempre que a tela ganha o foco
+    // (ao abrir e ao voltar do formulário de edição)
+    useFocusEffect(
+        useCallback(() => {
+            async function carregarTarefa() {
+                try {
+                    const resposta = await api.get(`/tarefas/${id}`);
+                    setTarefa(resposta.data);
+                } catch (e) {
+                    setErro(mensagensDeErro(e).join('\n'));
+                }
             }
+            carregarTarefa();
+        }, [id])
+    );
+
+    // Pergunta antes de excluir
+    function confirmarExclusao() {
+        Alert.alert('Excluir tarefa', 'Deseja mesmo excluir esta tarefa?', [
+            { text: 'Cancelar', style: 'cancel' },
+            { text: 'Excluir', style: 'destructive', onPress: excluir },
+        ]);
+    }
+
+    async function excluir() {
+        try {
+            await api.delete(`/tarefas/${id}`);
+            router.back();
+        } catch (e) {
+            setErro(mensagensDeErro(e).join('\n'));
         }
-        carregarTarefa();
-    }, [id]);
+    }
 
     return (
         <SafeAreaView style={styles.tela} edges={['bottom']}>
@@ -61,13 +88,25 @@ export default function DetalheTarefa() {
                         </View>
                     </View>
                 )}
-                <Pressable
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    style={styles.botaoVoltar}
-                >
-                    <Text style={styles.textoVoltar}>Voltar para a lista</Text>
-                </Pressable>
+
+                {tarefa !== null && (
+                    <View style={styles.acoes}>
+                        <Pressable
+                            onPress={() => router.push(`/formulario?id=${id}`)}
+                            accessibilityRole="button"
+                            style={[styles.botaoAcao, styles.botaoEditar]}
+                        >
+                            <Text style={styles.textoEditar}>Editar</Text>
+                        </Pressable>
+                        <Pressable
+                            onPress={confirmarExclusao}
+                            accessibilityRole="button"
+                            style={[styles.botaoAcao, styles.botaoExcluir]}
+                        >
+                            <Text style={styles.textoExcluir}>Excluir</Text>
+                        </Pressable>
+                    </View>
+                )}
             </View>
         </SafeAreaView>
     );
@@ -90,13 +129,13 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#E2E8F0',
         borderRadius: 10,
-        overflow: 'hidden', 
+        overflow: 'hidden',
     },
     faixa: {
-        height: 6, 
+        height: 6,
     },
     cardConteudo: {
-        padding: 16, 
+        padding: 16,
     },
     titulo: {
         fontSize: 20,
@@ -114,13 +153,33 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#1E293B',
     },
-    botaoVoltar: {
-        alignSelf: 'center',
-        padding: 12,
+    acoes: {
+        flexDirection: 'row',
+        gap: 12,
         marginTop: 16,
     },
-    textoVoltar: {
+    botaoAcao: {
+        flex: 1,
+        paddingVertical: 12,
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    botaoEditar: {
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#1B5E9A',
+    },
+    textoEditar: {
         color: '#1B5E9A',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    botaoExcluir: {
+        backgroundColor: '#DC2626',
+    },
+    textoExcluir: {
+        color: '#FFFFFF',
         fontSize: 16,
         fontWeight: 'bold',
     },

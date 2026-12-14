@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
@@ -7,7 +7,7 @@ import {
     Text,
     View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api, { mensagensDeErro } from '../api';
 import CartaoTarefa from './componentes/CartaoTarefa';
@@ -32,9 +32,11 @@ export default function Tarefas() {
         }
     }
 
-    useEffect(() => {
-        carregarTarefas();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            carregarTarefas();
+        }, [])
+    );
 
     function atualizar() {
         setAtualizando(true);
